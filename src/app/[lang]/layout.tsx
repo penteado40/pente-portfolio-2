@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import "../globals.css";
 import { getLocale } from "@/i18n/dictionaries";
+import { HTML_LANG, LOCALES } from "@/i18n/locale";
 import { LiquidGlassFilter } from "@/components/LiquidGlassFilter";
 import { SITE_NAME, SITE_URL, siteTitle } from "@/content/seo";
 
@@ -32,14 +33,15 @@ export const viewport: Viewport = {
   themeColor: "#141414", // --brand-onyx in globals.css; keep in sync by hand
 };
 
-export default async function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+// Both languages are built ahead of time; the proxy picks one per request.
+export function generateStaticParams() {
+  return LOCALES.map((lang) => ({ lang }));
+}
+
+export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
   return (
     <html
-      lang={await getLocale()}
+      lang={HTML_LANG[await getLocale(params)]}
       className={`${geistSans.variable} ${geistMono.variable} antialiased`}
     >
       <body>

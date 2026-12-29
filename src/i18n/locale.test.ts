@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { otherLocale, resolveLocale } from './locale.ts';
+import { localePath, otherLocale, resolveLocale, routeLocale, stripLocale } from './locale.ts';
 
 test('a valid cookie wins over Accept-Language', () => {
   assert.equal(resolveLocale('en', 'pt-BR,pt;q=0.9'), 'en');
@@ -41,4 +41,37 @@ test('an unknown cookie value falls back to detection', () => {
 test('the language switcher always offers the other locale', () => {
   assert.equal(otherLocale('en'), 'pt');
   assert.equal(otherLocale('pt'), 'en');
+});
+
+test('Portuguese paths live under /pt and English ones have no prefix', () => {
+  assert.equal(localePath('en', '/dev'), '/dev');
+  assert.equal(localePath('pt', '/dev'), '/pt/dev');
+  assert.equal(localePath('pt', '/'), '/pt');
+});
+
+test('stripLocale undoes the prefix, and only as a whole segment', () => {
+  assert.equal(stripLocale('/pt/dev'), '/dev');
+  assert.equal(stripLocale('/pt'), '/');
+  assert.equal(stripLocale('/en'), '/');
+  assert.equal(stripLocale('/dev'), '/dev');
+  assert.equal(stripLocale('/ptx'), '/ptx');
+});
+
+test('an unprefixed path renders English to those who do not prefer Portuguese', () => {
+  assert.deepEqual(routeLocale('/', 'en'), { type: 'rewrite', pathname: '/en' });
+  assert.deepEqual(routeLocale('/dev', 'en'), { type: 'rewrite', pathname: '/en/dev' });
+});
+
+test('an unprefixed path sends those who prefer Portuguese to /pt, temporarily', () => {
+  assert.deepEqual(routeLocale('/dev', 'pt'), { type: 'redirect', pathname: '/pt/dev', permanent: false });
+  assert.deepEqual(routeLocale('/', 'pt'), { type: 'redirect', pathname: '/pt', permanent: false });
+});
+
+test('/pt renders Portuguese whatever the visitor prefers', () => {
+  assert.deepEqual(routeLocale('/pt/dev', 'en'), { type: 'next' });
+});
+
+test('/en folds into the unprefixed URL, except for its OG images', () => {
+  assert.deepEqual(routeLocale('/en/dev', 'en'), { type: 'redirect', pathname: '/dev', permanent: true });
+  assert.deepEqual(routeLocale('/en/dev/opengraph-image/card', 'pt'), { type: 'next' });
 });

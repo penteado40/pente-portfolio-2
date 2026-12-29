@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { motion, useReducedMotion, AnimatePresence } from 'motion/react';
 import Link from 'next/link';
 import { useLocale } from '@/i18n/LocaleProvider';
+import { localePath } from '@/i18n/locale';
 import { X, type Icon } from '@phosphor-icons/react';
 import { useActiveSection } from './useActiveSection';
 import { useInHero } from './useInHero';
@@ -203,7 +204,7 @@ function MobileNavbar({
 // pointer.
 // The page's hero carries `data-hero` (see useInHero).
 function DesktopNavbar({ sections, personas }: NavbarViewProps) {
-  const { dict } = useLocale();
+  const { dict, locale } = useLocale();
   const inHero = useInHero(ISLAND_BOTTOM);
   const [hovered, setHovered] = useState(false);
   const [compactWidth, setCompactWidth] = useState(COMPACT_FALLBACK_WIDTH);
@@ -284,7 +285,7 @@ function DesktopNavbar({ sections, personas }: NavbarViewProps) {
               className="flex items-center justify-between gap-4 px-2.5 h-full"
             >
               <Link
-                href="/"
+                href={localePath(locale, '/')}
                 aria-label={dict.navbar.home}
                 className={`flex items-center gap-2.5 h-11 min-w-11 pr-1.5 rounded-full shrink-0 text-sm font-medium tracking-tight whitespace-nowrap text-white ${focusRing}`}
               >
@@ -413,11 +414,11 @@ function PersonaPill({
 }
 
 function HomeLink() {
-  const { dict } = useLocale();
+  const { dict, locale } = useLocale();
 
   return (
     <Link
-      href="/"
+      href={localePath(locale, '/')}
       aria-label={dict.navbar.home}
       className={`grid place-items-center size-11 rounded-full ${focusRing}`}
     >

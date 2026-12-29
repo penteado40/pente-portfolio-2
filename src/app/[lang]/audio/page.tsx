@@ -7,19 +7,23 @@ import { Productions } from "@/components/Productions";
 import { Skills } from "@/components/Skills";
 import { Testimonials } from "@/components/Testimonials";
 import { Photos } from "@/components/Photos";
+import { JsonLd } from "@/components/JsonLd";
 import { Contact } from "@/components/Contact";
 import { getTestimonials } from "@/lib/getTestimonials";
 import { contactLinks, sectionIndex } from "@/content/audio";
+import { personaJsonLd } from "@/content/jsonLd";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 
-export default async function AudioPage() {
+export default async function AudioPage({ params }: PageProps<"/[lang]/audio">) {
+  const locale = await getLocale(params);
   const [testimonials, dict] = await Promise.all([
     getTestimonials(),
-    getLocale().then((locale) => getDictionary(locale, "audio")),
+    getDictionary(locale, "audio"),
   ]);
 
   return (
     <main>
+      <JsonLd data={personaJsonLd("audio", locale, dict)} />
       <Hero />
       <Stats />
       <About />

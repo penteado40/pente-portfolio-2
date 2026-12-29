@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowUpRight } from '@phosphor-icons/react/dist/ssr';
 import { personaHref, type PersonaId } from '@/content/personas';
+import { localePath, type Locale } from '@/i18n/locale';
 import type { HubDictionary } from '@/i18n/types';
 import { PERSONA_ICONS } from './personaIcons';
 import { SectionLabel } from './SectionHeader';
@@ -14,6 +15,7 @@ const backdropHover =
 
 type HubCardProps = {
   persona: PersonaId;
+  locale: Locale;
   /** Position in the Hub, shown as "01 / AUDIO". */
   index: number;
   /** Background photo; without one, the card shows the persona's hero glow. */
@@ -24,12 +26,12 @@ type HubCardProps = {
 // A standing card on desktop, a compact one on mobile, where both have to fit
 // above the fold. `data-persona-card` gives the card its persona's tokens
 // (accent, highlight, glow) while the Hub around it stays neutral.
-export function HubCard({ persona, index, photo, copy }: HubCardProps) {
+export function HubCard({ persona, locale, index, photo, copy }: HubCardProps) {
   const Icon = PERSONA_ICONS[persona];
 
   return (
     <Link
-      href={personaHref(persona)}
+      href={localePath(locale, personaHref(persona))}
       aria-label={copy.label}
       data-persona-card={persona}
       className="group relative isolate flex md:flex-1 flex-col justify-between h-[228px] md:h-auto md:min-h-[680px] rounded-3xl md:rounded-[28px] overflow-hidden p-4 md:p-7 bg-background text-white shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-highlight focus-visible:ring-offset-2 focus-visible:ring-offset-background"

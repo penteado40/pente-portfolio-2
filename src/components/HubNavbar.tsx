@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Globe } from '@phosphor-icons/react';
 import { useLocale } from '@/i18n/LocaleProvider';
 import { PERSONAS, personaHref } from '@/content/personas';
+import { localePath } from '@/i18n/locale';
 import type { HubDictionary } from '@/i18n/types';
 import { useLocaleSwitch } from './useLocaleSwitch';
 
@@ -11,18 +12,18 @@ import { useLocaleSwitch } from './useLocaleSwitch';
 // sections to jump between, only the routes. "Home" is always the active
 // item here, and it drops out on mobile, where the name already leads home.
 export function HubNavbar() {
-  const { dict } = useLocale<HubDictionary>();
+  const { dict, locale } = useLocale<HubDictionary>();
   const { label, ariaLabel, switchLocale } = useLocaleSwitch();
 
   return (
     <header className="border-b border-white/8">
       <div className="max-w-[1120px] mx-auto px-4 md:px-8 h-14 md:h-16 flex items-center justify-between">
-        <Link href="/" className="text-[15px] font-medium tracking-tight text-white">
+        <Link href={localePath(locale, '/')} className="text-[15px] font-medium tracking-tight text-white">
           Felipe Penteado
         </Link>
         <nav aria-label={dict.nav.label} className="flex items-center gap-1 md:gap-6 text-sm">
           <Link
-            href="/"
+            href={localePath(locale, '/')}
             aria-current="page"
             className="hidden md:inline py-2 text-white shadow-[inset_0_-2px_0_var(--color-ink)]"
           >
@@ -31,7 +32,7 @@ export function HubNavbar() {
           {PERSONAS.map((persona) => (
             <Link
               key={persona}
-              href={personaHref(persona)}
+              href={localePath(locale, personaHref(persona))}
               className="px-2 py-3 md:px-0 md:py-2 text-white/70 hover:text-white transition-colors"
             >
               {dict.navbar.personas[persona]}

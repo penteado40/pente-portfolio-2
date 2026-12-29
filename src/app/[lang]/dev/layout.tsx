@@ -6,18 +6,16 @@ import { LocaleProvider } from "@/i18n/LocaleProvider";
 import { routeMetadata } from "@/content/seo";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
+export async function generateMetadata({
+  params,
+}: LayoutProps<"/[lang]/dev">): Promise<Metadata> {
+  const locale = await getLocale(params);
   const { meta } = await getDictionary(locale, "dev");
   return routeMetadata("/dev", meta, locale);
 }
 
-export default async function DevLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  const locale = await getLocale();
+export default async function DevLayout({ children, params }: LayoutProps<"/[lang]/dev">) {
+  const locale = await getLocale(params);
   const dict = await getDictionary(locale, "dev");
 
   return (

@@ -7,18 +7,16 @@ import { LocaleProvider } from "@/i18n/LocaleProvider";
 import { routeMetadata } from "@/content/seo";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
+export async function generateMetadata({
+  params,
+}: LayoutProps<"/[lang]/audio">): Promise<Metadata> {
+  const locale = await getLocale(params);
   const { meta } = await getDictionary(locale, "audio");
   return routeMetadata("/audio", meta, locale);
 }
 
-export default async function AudioLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  const locale = await getLocale();
+export default async function AudioLayout({ children, params }: LayoutProps<"/[lang]/audio">) {
+  const locale = await getLocale(params);
   const dict = await getDictionary(locale, "audio");
 
   return (

@@ -10,8 +10,15 @@ test('each persona lives at its own route', () => {
 });
 
 test('the selector lists every persona in a fixed order, marking the current one', () => {
-  assert.deepEqual(personaSwitch('dev', names), [
+  assert.deepEqual(personaSwitch('dev', names, 'en'), [
     { id: 'audio', label: 'Audio', href: '/audio', current: false },
     { id: 'dev', label: 'Dev', href: '/dev', current: true },
   ]);
+});
+
+test('in Portuguese the selector stays under /pt', () => {
+  assert.deepEqual(
+    personaSwitch('dev', names, 'pt').map((option) => option.href),
+    ['/pt/audio', '/pt/dev'],
+  );
 });
