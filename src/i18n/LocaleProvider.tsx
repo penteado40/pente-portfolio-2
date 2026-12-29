@@ -1,13 +1,11 @@
 'use client';
 
-import { createContext, useContext, useTransition, type ReactNode } from 'react';
-import { setLocaleCookie } from './actions';
+import { createContext, useContext, type ReactNode } from 'react';
 import type { Locale } from './locale';
 import type { CommonDictionary } from './types';
 
 type LocaleContextValue = {
   locale: Locale;
-  setLocale: (l: Locale) => void;
   dict: CommonDictionary;
 };
 
@@ -26,14 +24,8 @@ export function LocaleProvider({
   dict: CommonDictionary;
   children: ReactNode;
 }) {
-  const [, startTransition] = useTransition();
-
-  const setLocale = (l: Locale) => {
-    startTransition(() => setLocaleCookie(l));
-  };
-
   return (
-    <LocaleContext.Provider value={{ locale, setLocale, dict }}>
+    <LocaleContext.Provider value={{ locale, dict }}>
       {children}
     </LocaleContext.Provider>
   );

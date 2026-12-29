@@ -2,7 +2,9 @@ import Image from "next/image";
 import { HubCard } from "@/components/HubCard";
 import { HubFooter } from "@/components/HubFooter";
 import { HubNavbar } from "@/components/HubNavbar";
+import { JsonLd } from "@/components/JsonLd";
 import { LegacyHashRedirect } from "@/components/LegacyHashRedirect";
+import { hubJsonLd } from "@/content/jsonLd";
 import { PERSONAS, type PersonaId } from "@/content/personas";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 
@@ -14,11 +16,13 @@ const PHOTOS: Record<PersonaId, { src: string; position: string } | null> = {
   dev: devPhoto ? { src: devPhoto, position: "50% 50%" } : null,
 };
 
-export default async function Hub() {
-  const dict = await getDictionary(await getLocale(), "hub");
+export default async function Hub({ params }: PageProps<"/[lang]">) {
+  const locale = await getLocale(params);
+  const dict = await getDictionary(locale, "hub");
 
   return (
     <div className="min-h-dvh flex flex-col">
+      <JsonLd data={hubJsonLd(locale, dict)} />
       <LegacyHashRedirect />
       <HubNavbar />
       <main className="w-full max-w-[1120px] mx-auto px-4 md:px-8">
@@ -47,6 +51,7 @@ export default async function Hub() {
             <HubCard
               key={persona}
               persona={persona}
+              locale={locale}
               index={i + 1}
               photo={PHOTOS[persona]}
               copy={dict.cards[persona]}

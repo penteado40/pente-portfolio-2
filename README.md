@@ -31,7 +31,7 @@ The domain terms (Persona, Hub, Production, Product, Study, Color block, Chip…
 | Styling | Tailwind CSS v4, per-persona color tokens in `globals.css` |
 | Animations | motion/react |
 | Icons / fonts | Phosphor Icons, Geist + Geist Mono |
-| i18n | Locale cookie read on the server, JSON dictionaries per route |
+| i18n | English at `/`, Portuguese at `/pt`, JSON dictionaries per route |
 | Backend | API routes that proxy contact messages and testimonials to an external API |
 | Social previews | Open Graph images generated per route with `next/og` |
 | Deploy | Vercel |
@@ -51,16 +51,17 @@ The domain terms (Persona, Hub, Production, Product, Study, Color block, Chip…
 
 The decisions that are hard to reverse have their own ADR:
 
-- [0001. Locale in a cookie read on the server, not in the URL](docs/adr/0001-locale-cookie-read-on-the-server.md)
+- [0001. Locale in a cookie read on the server, not in the URL](docs/adr/0001-locale-cookie-read-on-the-server.md) (superseded by 0005)
 - [0002. Hub at `/` and one route per persona](docs/adr/0002-hub-and-route-per-persona.md)
 - [0003. Per-persona color tokens via `data-persona` and `:root:has()`](docs/adr/0003-persona-color-tokens.md)
 - [0004. Dev persona data in a typed content file, copy in the dictionary](docs/adr/0004-dev-data-separate-from-copy.md)
+- [0005. Portuguese under `/pt`, English without a prefix](docs/adr/0005-locale-in-the-url.md)
 
 Smaller notes:
 
 - **Liquid Glass, plan A:** glass on every `.glass` surface, content cards included. Plan B (glass only on controls, solid content cards) stays possible as a CSS swap in `globals.css`.
 - **Navbar by props:** one shared Navbar takes `items` (section anchors) and `actions` (persona buttons, such as the testimonial button); a small client wrapper per persona (`AudioNavbar`, `DevNavbar`) builds them.
-- **Static OG images, text in English:** each route's `opengraph-image` is rendered once, so its text stays in English while the page metadata follows the request's locale.
+- **OG images per language:** each route's `opengraph-image` is built once per locale, with the text from its dictionary.
 - **Testimonials only on the Audio persona, and contact without an origin:** the Dev page has no Testimonials, and the contact form sends the same payload from both personas.
 - **Removed:** the cursor glow, and the Stats section on the Dev persona.
 
@@ -70,7 +71,8 @@ Smaller notes:
 
 ```
 src/
-├── app/         # Routes: (hub) at /, audio/, dev/, api/ (proxy routes), root layout, globals.css
+├── proxy.ts     # Maps the public URLs (/dev, /pt/dev) onto app/[lang]/
+├── app/         # Routes: [lang]/ with (hub), audio/, dev/ and the root layout; api/, sitemap, robots, globals.css
 ├── components/  # UI components and hooks, shared by the three routes
 ├── content/     # Typed data and helpers: Dev content, personas, links, SEO, CV
 ├── i18n/        # Locale resolution, dictionary loading, en/ and pt/ JSON dictionaries
@@ -124,6 +126,7 @@ All visible text lives in the dictionaries, in both languages: change `src/i18n/
 | Navbar labels, contact form, footer | `src/i18n/{en,pt}/common.json` |
 | Email and social links | `src/content/links.ts` |
 | Site name and URL | `src/content/seo.ts` |
+| Structured data (job titles, topics, profiles) | `src/content/jsonLd.ts` |
 | Persona colors | The `[data-persona=…]` blocks in `src/app/globals.css`, and `PERSONA_COLORS` in `src/lib/ogImage.tsx`, which mirrors them by hand |
 
 A new photo (Hub Dev card, Dev hero, Dev portrait) is picked up when the build or `npm run dev` starts; restart the dev server after adding one.

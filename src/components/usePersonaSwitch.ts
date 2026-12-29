@@ -5,6 +5,6 @@ import { personaSwitch, type PersonaId, type PersonaOption } from '@/content/per
 
 /** The Navbar's `personas` prop, for the persona being rendered. */
 export function usePersonaSwitch(current: PersonaId): PersonaOption[] {
-  const { dict } = useLocale();
-  return personaSwitch(current, dict.navbar.personas);
+  const { dict, locale } = useLocale();
+  return personaSwitch(current, dict.navbar.personas, locale);
 }

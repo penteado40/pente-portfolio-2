@@ -23,7 +23,7 @@ const PERSONA_COLORS: Record<PersonaId, { gradient: string; highlight: string }>
 type OgImageProps = {
   /** A persona gets its gradient and highlight; without one, the Hub stays neutral. */
   persona?: PersonaId;
-  /** The persona's role, or the Hub's tagline. Always in English: the image is static. */
+  /** The persona's role, or the Hub's tagline, in the page's locale. */
   subtitle: string;
 };
 
@@ -70,7 +70,7 @@ export function ogImage({ persona, subtitle }: OgImageProps) {
             </div>
           </div>
           <div style={{ fontSize: 22, letterSpacing: '0.14em', opacity: 0.55 }}>
-            {new URL(SITE_URL).host.toUpperCase()}
+            {new URL(SITE_URL).host.replace(/^www\./, '').toUpperCase()}
           </div>
         </div>
         {colors && (

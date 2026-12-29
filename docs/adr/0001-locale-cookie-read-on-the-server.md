@@ -1,6 +1,6 @@
 # 0001. Locale in a cookie read on the server, not in the URL
 
-- Status: accepted
+- Status: superseded by [ADR 0005](0005-locale-in-the-url.md)
 - Date: 2026-10-14
 - Context: wayfinder map [#4](https://github.com/penteado40/pente-portfolio-2/issues/4); i18n for the Hub and the Dev persona [#12](https://github.com/penteado40/pente-portfolio-2/issues/12)
 

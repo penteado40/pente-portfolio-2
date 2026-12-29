@@ -1,6 +1,6 @@
 import 'server-only';
-import { cookies, headers } from 'next/headers';
-import { LOCALE_COOKIE, resolveLocale, type Locale } from './locale';
+import { notFound } from 'next/navigation';
+import { isLocale, type Locale } from './locale';
 import type { DictionaryName } from './types';
 
 // Loaders run on the server only; each layout passes its own slice to the
@@ -25,9 +25,11 @@ const scoped = {
   },
 };
 
-export async function getLocale(): Promise<Locale> {
-  const [cookieStore, headerList] = await Promise.all([cookies(), headers()]);
-  return resolveLocale(cookieStore.get(LOCALE_COOKIE)?.value, headerList.get('accept-language'));
+/** The locale of the `[lang]` segment every page lives under. */
+export async function getLocale(params: Promise<{ lang: string }>): Promise<Locale> {
+  const { lang } = await params;
+  if (!isLocale(lang)) notFound();
+  return lang;
 }
 
 export async function getDictionary<N extends DictionaryName>(locale: Locale, name: N) {

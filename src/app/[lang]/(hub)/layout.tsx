@@ -3,18 +3,16 @@ import { routeMetadata } from "@/content/seo";
 import { LocaleProvider } from "@/i18n/LocaleProvider";
 import { getDictionary, getLocale } from "@/i18n/dictionaries";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const locale = await getLocale();
+export async function generateMetadata({
+  params,
+}: LayoutProps<"/[lang]">): Promise<Metadata> {
+  const locale = await getLocale(params);
   const { meta } = await getDictionary(locale, "hub");
   return routeMetadata("/", meta, locale);
 }
 
-export default async function HubLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  const locale = await getLocale();
+export default async function HubLayout({ children, params }: LayoutProps<"/[lang]">) {
+  const locale = await getLocale(params);
   const dict = await getDictionary(locale, "hub");
 
   return (

@@ -1,3 +1,6 @@
+// Relative, not `@/`: the tests run under plain `node --test`, which has no path aliases.
+import { localePath, type Locale } from '../i18n/locale.ts';
+
 // The Personas, in the order the Hub and the Navbar's selector show them.
 // Each lives at its own route (see docs/adr/0002).
 export const PERSONAS = ['audio', 'dev'] as const;
@@ -13,7 +16,8 @@ export function personaHref(id: PersonaId): PersonaHref {
 export type PersonaOption = {
   id: PersonaId;
   label: string;
-  href: PersonaHref;
+  /** In the page's locale: `/dev` or `/pt/dev`. */
+  href: string;
   current: boolean;
 };
 
@@ -24,11 +28,12 @@ export type PersonaOption = {
 export function personaSwitch(
   current: PersonaId,
   names: Record<PersonaId, string>,
+  locale: Locale,
 ): PersonaOption[] {
   return PERSONAS.map((id) => ({
     id,
     label: names[id],
-    href: personaHref(id),
+    href: localePath(locale, personaHref(id)),
     current: id === current,
   }));
 }
